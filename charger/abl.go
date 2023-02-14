@@ -21,7 +21,6 @@ import (
 	"context"
 	"encoding/binary"
 	"fmt"
-	"time"
 
 	"github.com/evcc-io/evcc/api"
 	"github.com/evcc-io/evcc/api/implement"
@@ -281,6 +280,7 @@ func (wb *ABLeMH) Diagnose() {
 	}
 }
 
+/*
 var _ api.Resurrector = (*ABLeMH)(nil)
 
 // WakeUp implements the api.Resurrector interface
@@ -295,3 +295,4 @@ func (wb *ABLeMH) WakeUp() error {
 
 	return err
 }
+*/
