@@ -281,6 +281,7 @@ func (wb *ABLeMH) Diagnose() {
 	}
 }
 
+/*
 var _ api.Resurrector = (*ABLeMH)(nil)
 
 // WakeUp implements the api.Resurrector interface
@@ -295,3 +296,4 @@ func (wb *ABLeMH) WakeUp() error {
 
 	return err
 }
+*/
