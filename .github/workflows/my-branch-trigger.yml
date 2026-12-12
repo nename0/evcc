@@ -1,0 +1,18 @@
+name: Trigger revision tagging on manual push [WD]
+on:
+  push:
+    branches: [my-deployment-wd]
+
+permissions:
+  actions: write
+
+jobs:
+  revision:
+    if: github.repository == 'nename0/evcc' && github.event.sender.type != 'Bot' && !github.event.deleted
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate the pushed commit and allocate its revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run my-update.yml --ref my-deployment-schedule -f site=wd -f push_sha="$GITHUB_SHA"
