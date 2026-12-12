@@ -1,0 +1,63 @@
+name: Build and publish ARM64
+
+on:
+  push:
+    branches:
+      - my-deployment-oe
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.repository == 'nename0/evcc' && github.ref == 'refs/heads/my-deployment-oe'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version-file: .node-version
+          cache: true
+          cache-toolchain: true
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install UI dependencies
+        run: make install-ui
+
+      - name: Build UI
+        run: make ui
+
+      - name: Build Linux ARM64 binary
+        run: |
+          GOOS=linux GOARCH=arm64 make build
+          mv evcc evcc-linux-arm64
+          file evcc-linux-arm64
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_SHA}"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" evcc-linux-arm64 --clobber
+          else
+            gh release create "$TAG" evcc-linux-arm64 \
+              --target "$GITHUB_SHA" \
+              --title "ARM64 build ${GITHUB_SHA::12}" \
+              --notes "Automatic build from ${GITHUB_REF_NAME}, commit ${GITHUB_SHA}." \
+              --prerelease
+          fi
+
