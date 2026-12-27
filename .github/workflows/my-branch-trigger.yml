@@ -1,4 +1,4 @@
-name: Release OE revision
+name: Trigger revision tagging on manual push [OE]
 on:
   push:
     branches: [my-deployment-oe]
