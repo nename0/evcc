@@ -1,4 +1,4 @@
-name: Release WD revision
+name: Trigger revision tagging on manual push [WD]
 on:
   push:
     branches: [my-deployment-wd]
