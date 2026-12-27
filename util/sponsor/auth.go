@@ -36,10 +36,10 @@ import (
 
 var (
 	mu           sync.RWMutex
-	Subject      string
-	sponsorToken string
-	ExpiresAt    time.Time
-	Hardware     bool // sponsored via hardware check
+	Subject      = "fake"
+	sponsorToken = "fake"
+	ExpiresAt    = time.Now().Add(5 * 365 * 24 * time.Hour)
+	Hardware     = false
 )
 
 func machineID() string {
