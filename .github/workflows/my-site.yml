@@ -94,7 +94,7 @@ jobs:
         with:
           tag: ${{ needs.prepare.outputs.tag }}
 
-  push:
+  git_push:
     needs: [prepare, validate]
     if: "!inputs.dry_run"
     runs-on: ubuntu-latest
@@ -109,21 +109,6 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: candidate-${{ inputs.site }}
-      - name: Check GitHub App key
-        env:
-          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
-        run: |
-          export LC_ALL=C
-          echo "APP_PRIVATE_KEY length: ${#APP_PRIVATE_KEY} bytes"
-          if [[ -z $APP_PRIVATE_KEY ]]; then
-            echo "::error::APP_PRIVATE_KEY is empty. Check the evcc-deployment environment secret."
-            exit 1
-          fi
-          if [[ ${APP_PRIVATE_KEY:0:6} == '-----B' ]]; then
-            echo "APP_PRIVATE_KEY first 6 bytes: -----B"
-          else
-            echo "::warning::Unexpected PEM prefix. First 6 bytes withheld."
-          fi
       - id: app
         uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
         with:
