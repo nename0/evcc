@@ -4,7 +4,7 @@
 
 1. Under [General](https://github.com/nename0/evcc/settings), set the default branch to `my-deployment-schedule` and enable Issues.
 2. In [Pages](https://github.com/nename0/evcc/settings/pages), set Build and deployment → Source to **GitHub Actions**. Skip the suggested templates.
-3. In [Environments](https://github.com/nename0/evcc/settings/environments), create `evcc-deployment` and `evcc-apt`. For each, under Deployment branches and tags select **Selected branches and tags**, add a **Branch** rule for exactly `my-deployment-schedule` and leave reviewers empty for unattended runs. Apply the same branch rule to `github-pages`. Keep the credentials below in their respective environments.
+3. In [Environments](https://github.com/nename0/evcc/settings/environments), create `evcc-deployment` and `evcc-apt`. For each, under Deployment branches and tags select **Selected branches and tags**, add a **Branch** rule for exactly `my-deployment-schedule` and leave reviewers empty for unattended runs. The Pages deployment uses the protected `evcc-apt` environment. GitHub's automatically created `github-pages` environment is unused. Keep the credentials below in their respective environments.
 4. Allow force pushes to the two deployment branches for the owner and automation. Keep `my-deployment-schedule` protected from rewrites. The publisher replaces the generated `gh-pages` snapshot with a lease. Do not edit that branch manually.
 
 ## GitHub App
