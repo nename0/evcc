@@ -32,12 +32,24 @@ scripts/snapshot.sh restore
 for site in wd oe; do
     if [[ $site == wd ]]; then arch=armhf; else arch=arm64; fi
     mkdir -p "$site/lists/partial"
-    touch "$site/status"
+    cat > "$site/status" <<EOF
+Package: evcc
+Status: install ok installed
+Priority: optional
+Section: utils
+Architecture: $arch
+Version: 0.9.0-2
+Maintainer: Test <test@example.org>
+Description: Installed package fixture
+
+EOF
     echo "deb [arch=$arch signed-by=$PWD/pages/evcc-archive-keyring.gpg] file:$PWD/pages/$site stable main" > "$site/local.list"
     opts=(-o Dir::Etc::sourcelist="$PWD/$site/local.list" -o Dir::Etc::sourceparts=-
         -o Dir::State::lists="$PWD/$site/lists" -o Dir::State::status="$PWD/$site/status"
         -o Dir::Cache="$PWD/$site" -o APT::Architecture="$arch" -o Acquire::Languages=none)
     apt-get "${opts[@]}" update
-    apt-cache "${opts[@]}" policy evcc | grep -F "Candidate: $(cat "pages/$site/version")"
+    version=$(cat "pages/$site/version")
+    apt-cache "${opts[@]}" policy evcc | grep -F "Candidate: $version"
+    apt-get "${opts[@]}" -s upgrade | grep -F "Inst evcc [0.9.0-2] ($version "
 done
 echo "APT tests passed"
