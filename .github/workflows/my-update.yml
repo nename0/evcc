@@ -30,6 +30,8 @@ jobs:
       matrix:
         site: ${{ fromJSON(inputs.site == 'wd' && '["wd"]' || inputs.site == 'oe' && '["oe"]' || '["wd","oe"]') }}
     uses: ./.github/workflows/my-site.yml
+    secrets:
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
     with:
       site: ${{ matrix.site }}
       push_sha: ${{ inputs.push_sha || '' }}
