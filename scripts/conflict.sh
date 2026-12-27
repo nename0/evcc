@@ -10,11 +10,9 @@ if [[ $1 == close ]]; then
 fi
 {
     echo
-    echo "Resolve the conflict locally on my-deployment-$SITE, push with --force-with-lease and rerun Update deployments."
+    echo "@nename0 Resolve the conflict locally on my-deployment-$SITE, push with --force-with-lease and rerun Update deployments."
     echo
     echo "[Workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
-    echo
-    echo '🤖 Generated with [OpenAI Codex](https://openai.com/codex/)'
 } >> conflict.txt
 if [[ -n $issue ]]; then
     gh issue edit "$issue" --body-file conflict.txt
