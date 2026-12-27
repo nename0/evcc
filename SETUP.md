@@ -57,4 +57,4 @@ voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76
 
 ## First release
 
-Open [Actions → Update deployments](https://github.com/nename0/evcc/actions/workflows/my-update.yml) → **Run workflow**. Choose `my-deployment-schedule`, select `both`, leave the push SHA empty and run. The optional dry run compiles without changing branches, tags or issues. The next scheduled run also works. Watch the subsequent tag and release runs separately.
+Open [Actions → Update deployments](https://github.com/nename0/evcc/actions/workflows/my-update.yml) → **Run workflow**. Choose `my-deployment-schedule`, select `both`, leave the push SHA empty and run. The optional dry run compiles without changing branches, tags or issues. The next scheduled run also works. After the update creates a tag, follow the separate Release evcc run.

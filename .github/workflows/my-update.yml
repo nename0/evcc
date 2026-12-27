@@ -1,4 +1,7 @@
 name: Update deployments
+run-name: >-
+  ${{ inputs.push_sha && format('Update deployment for my-deployment-{0} push', inputs.site)
+      || 'Update deployments if upstream tagged' }}
 on:
   schedule:
     - cron: "0 15 * * 0,5"

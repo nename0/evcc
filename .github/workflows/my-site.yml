@@ -102,6 +102,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -125,6 +126,11 @@ jobs:
           COMMIT: ${{ needs.prepare.outputs.commit }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: ../scripts/push.sh
+      - name: Dispatch release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh workflow run my-release.yml --ref my-deployment-schedule -f tag="$TAG"
       - name: Close resolved issue
         env:
           GH_TOKEN: ${{ github.token }}
