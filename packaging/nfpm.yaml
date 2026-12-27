@@ -1,0 +1,22 @@
+name: evcc
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+version_schema: none
+release: ${REVISION}
+maintainer: nename0 <26363498+nename0@users.noreply.github.com>
+description: evcc for ${SITE}
+homepage: https://github.com/nename0/evcc
+section: utils
+license: MIT
+contents:
+  - src: ${BINARY}
+    dst: /usr/bin/evcc
+    file_info:
+      mode: 0755
+      owner: root
+      group: root
+scripts:
+  postinstall: packaging/postinstall.sh
+deb:
+  compression: xz

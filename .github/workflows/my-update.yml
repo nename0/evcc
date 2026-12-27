@@ -1,0 +1,36 @@
+name: Update deployments
+on:
+  schedule:
+    - cron: "0 15 * * 0,5"
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Deployment
+        type: choice
+        options: [both, wd, oe]
+        default: both
+      push_sha:
+        description: Leave blank to upgrade to the latest upstream release
+        type: string
+      dry_run:
+        description: Compile without publishing or changing any refs
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: write
+
+jobs:
+  update:
+    if: github.repository == 'nename0/evcc' && github.ref == 'refs/heads/my-deployment-schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        site: ${{ fromJSON(inputs.site == 'wd' && '["wd"]' || inputs.site == 'oe' && '["oe"]' || '["wd","oe"]') }}
+    uses: ./.github/workflows/my-site.yml
+    with:
+      site: ${{ matrix.site }}
+      push_sha: ${{ inputs.push_sha || '' }}
+      dry_run: ${{ inputs.dry_run || false }}

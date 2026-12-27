@@ -1,0 +1,128 @@
+name: Prepare one deployment
+on:
+  workflow_call:
+    inputs:
+      site:
+        type: string
+        required: true
+      push_sha:
+        type: string
+      dry_run:
+        type: boolean
+
+concurrency:
+  group: evcc-update-${{ inputs.site }}
+  queue: max
+
+env:
+  SITE: ${{ inputs.site }}
+  GH_REPO: nename0/evcc
+
+jobs:
+  prepare:
+    if: github.repository == 'nename0/evcc' && github.ref == 'refs/heads/my-deployment-schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      actions: write
+    outputs:
+      before: ${{ steps.plan.outputs.before }}
+      tag: ${{ steps.plan.outputs.tag }}
+      commit: ${{ steps.plan.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: source
+          ref: my-deployment-${{ inputs.site }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: plan
+        working-directory: source
+        env:
+          PUSH_SHA: ${{ inputs.push_sha }}
+        run: ../scripts/prepare.sh "$SITE" "$PUSH_SHA"
+      - name: Report rebase conflict
+        if: failure() && !inputs.dry_run && hashFiles('conflict.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/conflict.sh report
+      - name: Retry incomplete publication
+        if: steps.plan.outputs.existing && !inputs.dry_run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.plan.outputs.existing }}
+        run: scripts/retry.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.plan.outputs.tag
+        with:
+          name: candidate-${{ inputs.site }}
+          path: candidate.bundle
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+
+  validate:
+    needs: prepare
+    if: needs.prepare.outputs.tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: candidate-${{ inputs.site }}
+      - name: Check out the exact proposed commit
+        env:
+          TAG: ${{ needs.prepare.outputs.tag }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+        run: |
+          git init -q source
+          cd source
+          ../scripts/candidate.sh
+          git switch --detach "$COMMIT"
+      - uses: ./.github/actions/compile
+        with:
+          tag: ${{ needs.prepare.outputs.tag }}
+
+  push:
+    needs: [prepare, validate]
+    if: "!inputs.dry_run"
+    runs-on: ubuntu-latest
+    environment: evcc-deployment
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: candidate-${{ inputs.site }}
+      - id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: target
+          token: ${{ steps.app.outputs.token }}
+      - name: Publish branch and immutable tag together
+        working-directory: target
+        env:
+          BEFORE: ${{ needs.prepare.outputs.before }}
+          COMMIT: ${{ needs.prepare.outputs.commit }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: ../scripts/push.sh
+      - name: Close resolved issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/conflict.sh close

@@ -1,0 +1,99 @@
+name: Release evcc
+run-name: Release ${{ inputs.tag }}
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing deployment tag
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag }}
+
+jobs:
+  build:
+    if: github.repository == 'nename0/evcc' && github.ref == 'refs/heads/my-deployment-schedule'
+    runs-on: ubuntu-latest
+    outputs:
+      commit: ${{ steps.source.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - run: scripts/version.sh
+      - id: source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          path: source
+          persist-credentials: false
+      - uses: ./.github/actions/compile
+        with:
+          tag: ${{ inputs.tag }}
+      - name: Install nFPM
+        run: |
+          curl -fsSL --retry 3 https://github.com/goreleaser/nfpm/releases/download/v2.49.2/nfpm_2.49.2_Linux_x86_64.tar.gz -o nfpm.tar.gz
+          echo '494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15  nfpm.tar.gz' | sha256sum -c
+          tar -xzf nfpm.tar.gz -C "$RUNNER_TEMP" nfpm
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: scripts/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: evcc
+          path: |
+            artifacts/evcc-linux-*
+            artifacts/*.deb
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: evcc-apt-publish
+      queue: max
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment: evcc-apt
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: evcc
+          path: artifacts
+      - name: Verify the tag and restore both repositories
+        env:
+          COMMIT: ${{ needs.build.outputs.commit }}
+        run: |
+          git fetch --no-tags origin "refs/tags/$TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$COMMIT"
+          scripts/snapshot.sh restore
+          if ! command -v apt-ftparchive; then
+            sudo apt-get update
+            sudo apt-get install -y apt-utils
+          fi
+      - name: Sign repository metadata
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          APT_PASSPHRASE: ${{ secrets.APT_PASSPHRASE }}
+        run: scripts/repository.sh
+      - name: Publish standalone binary
+        env:
+          COMMIT: ${{ needs.build.outputs.commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish.sh
+      - run: scripts/snapshot.sh save
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: pages
+          name: github-pages-${{ github.run_attempt }}
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
