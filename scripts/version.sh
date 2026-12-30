@@ -6,8 +6,9 @@ set -euo pipefail
     exit 1
 }
 export SITE=${BASH_REMATCH[1]} VERSION=${BASH_REMATCH[2]} REVISION=${BASH_REMATCH[3]}
+export ARCH=armhf
 case $SITE in
-    wd) export ARCH=armhf ASSET=evcc-linux-armv6 ;;
-    oe) export ARCH=arm64 ASSET=evcc-linux-arm64 ;;
+    wd) export ASSET=evcc-linux-armv6 ;;
+    oe) export ASSET=evcc-linux-armv7 ;;
 esac
 export PACKAGE="evcc_${VERSION}-${REVISION}_${ARCH}.deb"

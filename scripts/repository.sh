@@ -27,6 +27,11 @@ fi
 mkdir -p "$root/pool/main"
 cp "artifacts/$PACKAGE" "$root/pool/main/"
 cd "$root"
+# A site can switch architectures between releases.
+for package in pool/main/*.deb; do
+    if [[ $package != *_"$ARCH".deb ]]; then rm -- "$package"; fi
+done
+rm -f dists/stable/main/binary-*/Packages{,.gz}
 mapfile -t packages < <(printf '%s\n' pool/main/*.deb | sort -Vr)
 if (( ${#packages[@]} > 3 )); then rm -- "${packages[@]:3}"; fi
 

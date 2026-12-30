@@ -5,7 +5,7 @@ This fork builds [evcc](https://github.com/evcc-io/evcc) with local adaptations 
 | Site | Source | Linux binary | Debian architecture |
 | --- | --- | --- | --- |
 | WD | [my-deployment-wd](https://github.com/nename0/evcc/tree/my-deployment-wd) | ARMv6 | armhf |
-| OE | [my-deployment-oe](https://github.com/nename0/evcc/tree/my-deployment-oe) | ARM64 | arm64 |
+| OE | [my-deployment-oe](https://github.com/nename0/evcc/tree/my-deployment-oe) | ARMv7 (Raspberry Pi 2 Model B Rev 1.1) | armhf |
 
 The default branch `my-deployment-schedule` holds the deployment workflows and their configuration. It has an independent history. Make application changes on the deployment branches.
 
@@ -22,7 +22,7 @@ Read [SETUP.md](SETUP.md) for the GitHub App, GPG, Pages, Actions policy and fir
 
 First verify the architecture with `dpkg --print-architecture`. Choose **one** site, disable other evcc APT sources, and back up your existing executable, configuration and database. Check `systemctl cat evcc.service` for the actual executable path and any Linux capabilities you rely on.
 
-Run the following on the device. Change `site` to `oe` for ARM64. Compare the displayed fingerprint with the one recorded during key creation, using a trusted copy.
+Run the following on the device. Both sites use `armhf`. Choose `site=oe` for the Raspberry Pi 2 Model B Rev 1.1. Compare the displayed fingerprint with the one recorded during key creation, using a trusted copy.
 
 ```sh
 site=wd

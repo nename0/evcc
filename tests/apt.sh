@@ -20,6 +20,11 @@ export APT_SIGNING_KEY TAG
 APT_SIGNING_KEY=$(gpg --batch --pinentry-mode loopback --passphrase "$APT_PASSPHRASE" --armor --export-secret-keys)
 for TAG in my-wd-0.9.1-1 my-oe-0.9.1-1 my-wd-0.9.1-2 my-wd-0.9.1-3 my-wd-0.9.1-10 my-wd-0.9.1-4; do
     scripts/snapshot.sh restore
+    if [[ $TAG == my-oe-0.9.1-1 ]]; then
+        mkdir -p pages/oe/{pool/main,dists/stable/main/binary-amd64}
+        touch pages/oe/pool/main/evcc_0.9.0-1_amd64.deb
+        touch pages/oe/dists/stable/main/binary-amd64/Packages{,.gz}
+    fi
     scripts/package.sh
     scripts/repository.sh
     scripts/snapshot.sh save
@@ -29,8 +34,11 @@ scripts/snapshot.sh restore
 [[ $(git rev-list --count FETCH_HEAD) == 1 ]]
 [[ $(cat pages/wd/version) == 0.9.1-10 && $(cat pages/oe/version) == 0.9.1-1 ]]
 [[ $(find pages/wd -name '*.deb' | wc -l) == 3 ]]
+[[ -f artifacts/evcc-linux-armv7 && -f artifacts/evcc-linux-armv6 ]]
+[[ $(find pages/oe -name '*.deb' | wc -l) == 1 ]]
+[[ ! -e pages/oe/dists/stable/main/binary-amd64/Packages ]]
+arch=armhf
 for site in wd oe; do
-    if [[ $site == wd ]]; then arch=armhf; else arch=arm64; fi
     mkdir -p "$site/lists/partial"
     cat > "$site/status" <<EOF
 Package: evcc
