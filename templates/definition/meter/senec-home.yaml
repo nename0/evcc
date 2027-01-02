@@ -14,9 +14,81 @@ params:
     choice: ["grid", "pv", "battery"]
   - name: host
   - name: schema
+  - name: gridcurrents
+    type: bool
+    default: false
+    usages: ["grid"]
+    advanced: true
+    description:
+      de: Phasenströme und Spannungen
+      en: Phase currents and voltages
+    help:
+      de: Nur aktivieren, wenn der EnFluRi am Netzanschlusspunkt als PM1OBJ1 verfügbar ist.
+      en: Enable only if the grid meter is available as PM1OBJ1.
   - preset: battery-params
 render: |
   type: custom
+  {{- if and (eq .usage "grid") .gridcurrents }}
+  {{- $vm := printf "senec-grid-%s-%s" .schema .host }}
+  # The site and circuit read power first. Share that response to avoid a POST per phase value.
+  power:
+    source: cached
+    cache: 1s
+    value:
+      source: js
+      vm: {{ $vm | quote }}
+      in:
+        - name: response
+          type: string
+          config:
+            source: http
+            uri: {{ .schema }}://{{ .host }}/lala.cgi
+            insecure: true
+            method: POST
+            headers:
+            - content-type: application/json
+            body: '{"PM1OBJ1":{}}'
+      script: |
+        // SENEC encodes float32 values as hex. The JavaScript VM has no DataView.
+        function decode(raw) {
+          if (typeof raw !== "string" || !/^fl_[0-9a-f]{8}$/i.test(raw)) {
+            throw new Error("Invalid SENEC float: " + raw);
+          }
+          var bits = parseInt(raw.slice(3), 16);
+          var sign = bits >>> 31 ? -1 : 1;
+          var exponent = (bits >>> 23) & 255;
+          var fraction = bits & 0x7fffff;
+          if (exponent === 255) throw new Error("Non-finite SENEC float: " + raw);
+          if (exponent === 0) return sign * fraction * Math.pow(2, -149);
+          return sign * (1 + fraction / 8388608) * Math.pow(2, exponent - 127);
+        }
+
+        function phase(field, index) {
+          if (!updated || Math.abs(Date.now() - updated) > 2000) {
+            throw new Error("Stale SENEC grid reading");
+          }
+          var values = meter[field];
+          if (!Array.isArray(values) || values.length !== 3) {
+            throw new Error("Invalid SENEC phases: " + field);
+          }
+          return decode(values[index]);
+        }
+
+        var updated = 0;
+        var meter = JSON.parse(response).PM1OBJ1;
+        if (!meter || meter.ENABLED !== "u8_01") throw new Error("SENEC PM1OBJ1 unavailable");
+        var power = decode(meter.P_TOTAL);
+        updated = Date.now();
+        power;
+  {{- range $name, $field := dict "currents" "I_AC" "voltages" "U_AC" "powers" "P_AC" }}
+  {{ $name }}:
+  {{- range $i := until 3 }}
+    - source: js
+      vm: {{ $vm | quote }}
+      script: phase("{{ $field }}", {{ $i }})
+  {{- end }}
+  {{- end }}
+  {{- else }}
   power:
     source: http
     unpack: hex
@@ -73,4 +145,5 @@ render: |
         - content-type: application/json
         body: '{"ENERGY":{"SAFE_CHARGE_FORCE":"u8_01"}}'  # force to charge
   {{- include "battery-params" . }}
+  {{- end }}
   {{- end }}
