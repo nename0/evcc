@@ -1,0 +1,48 @@
+Package: evcc
+Architecture: armhf
+Version: 0.321.1-6
+Priority: optional
+Section: utils
+Maintainer: nename0 <26363498+nename0@users.noreply.github.com>
+Installed-Size: 83584
+Filename: pool/main/evcc_0.321.1-6_armhf.deb
+Size: 24557656
+MD5sum: 01704ff7c2bf3b7a6b4ce0075f4a5416
+SHA1: ce20ee85bd0848ad2bf6ee2e4d06abf2e38bdc83
+SHA256: 400ce113f4c208b50cf9fdf3f7c87faa9bdc9c643ba1e193141b09da3c905e28
+SHA512: 4f138b4390532c1cb1291f46fef9bccb462ce75efbd32c35cbefd3ec04f28cedf4beadb485581eb5cf481119849709c5eb1a12cfd7a801e2d0ff946314d1c87c
+Homepage: https://github.com/nename0/evcc
+Description: evcc for wd
+
+Package: evcc
+Architecture: armhf
+Version: 0.322.0-1
+Priority: optional
+Section: utils
+Maintainer: nename0 <26363498+nename0@users.noreply.github.com>
+Installed-Size: 86336
+Filename: pool/main/evcc_0.322.0-1_armhf.deb
+Size: 25420708
+MD5sum: 6d2707562104ce1c51ad96c13a6b6d73
+SHA1: b63e49064204e23bdc595c8d7422a0a2aac95ca9
+SHA256: d1f68c961a0b2ce18c5b8cccbb0ba08eec3bf3b2890fe4c41fcb90ca93228088
+SHA512: 1854a51a9bc14345197a065fa1aa04437f36df659b8d6dcceede67e5a26290b977470abb64b1b3c279dbe8853c76a9ae1bfe03a74c3e5778b400171bb4f90f7b
+Homepage: https://github.com/nename0/evcc
+Description: evcc for wd
+
+Package: evcc
+Architecture: armhf
+Version: 0.322.0-2
+Priority: optional
+Section: utils
+Maintainer: nename0 <26363498+nename0@users.noreply.github.com>
+Installed-Size: 86336
+Filename: pool/main/evcc_0.322.0-2_armhf.deb
+Size: 25422248
+MD5sum: 83410c386fe2147c44b5f4f2cd4a68c6
+SHA1: dbb0c7c1e3702842fd284871cc53119852061232
+SHA256: 6ca32d69cd7b430673510ec779a3b49bb749db53711bb8cd856970775d74c5f1
+SHA512: b628c6a94cbec3e66a0b0b026b48487f5ac8f333935d9a3a87ad68c5cc6bb6c9c97fe1c79b00322328237a600abfa406b7895561980bdd0f403a1bc8ed78dd6d
+Homepage: https://github.com/nename0/evcc
+Description: evcc for wd
+

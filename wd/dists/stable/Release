@@ -1,0 +1,19 @@
+Architectures: armhf
+Codename: stable
+Components: main
+Date: Sat, 02 Jan 2027 14:03:37 +0000
+Label: evcc-wd
+Origin: nename0
+Suite: stable
+MD5Sum:
+ e6912d2671e548ea8fd943808af0c204             1797 main/binary-armhf/Packages
+ 5093e18217ee939819093f6344a86957              810 main/binary-armhf/Packages.gz
+SHA1:
+ 5cad27227d2a2b09583eb3b6290742092f8a1350             1797 main/binary-armhf/Packages
+ 51109dbec346c3dbe967ed64c95231f6e53c241e              810 main/binary-armhf/Packages.gz
+SHA256:
+ b7c2d7116c25b0f61216bce4c33b6f55d9cb64b79c808cab5dbb7e296c6e2b4d             1797 main/binary-armhf/Packages
+ c734cfe024c3c415ff49056b890299966c43aa7d54892986f0ca5bd3166216ee              810 main/binary-armhf/Packages.gz
+SHA512:
+ 8db89e5cb94ac7bb1d94396d21e8d8477f4ff4420281c91b1e92a6e4ed27ee3ae9cfdecc58bf234ae18d21e7991086b6e5aa149c1058019c9ccee6f9266dc324             1797 main/binary-armhf/Packages
+ 6d9db930b0c5ba4cb4e035c84472c954ab64c56980c3710fc81a9b2e1d1906ed02173797d14aa6c5e2abbb98bc218206c42703679600acd0c8b37093ea28fc42              810 main/binary-armhf/Packages.gz

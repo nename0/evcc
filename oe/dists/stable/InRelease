@@ -1,0 +1,36 @@
+-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA256
+
+Architectures: armhf
+Codename: stable
+Components: main
+Date: Fri, 01 Jan 2027 21:40:17 +0000
+Label: evcc-oe
+Origin: nename0
+Suite: stable
+MD5Sum:
+ a7654d958637cea97187d13e1410a62f             1198 main/binary-armhf/Packages
+ 780c63ce5cb95c1e2bf3ec067cc62a6f              632 main/binary-armhf/Packages.gz
+SHA1:
+ 6f102d221ef561b1f23ae6473054de8b43bb0c67             1198 main/binary-armhf/Packages
+ e78c9a49612231ad63bd5927af2ec9742d30805a              632 main/binary-armhf/Packages.gz
+SHA256:
+ 72676fff7e7348fdf17cbd7609b2a221a6aaf3306dbc65e4e9afa84f3521e69b             1198 main/binary-armhf/Packages
+ 1d2f1f63783d1e46d44be543b23e7e833d7c264f06cedfd1e13abe12609a5a3c              632 main/binary-armhf/Packages.gz
+SHA512:
+ 580e20678a15a9f94621db7939deb8fdc8afbf0eb62253d6565f74d8171e136052caa623729cecf521716ade60044b8f8d844139e8dfb0925f50c9ad3b55d2d1             1198 main/binary-armhf/Packages
+ 09003f795c81b10d58a846f5c91e11bbfa4bab98050ef3364d3811e5e2a1d9391a8f8a90ee7db57cb325a4cbb4e937f37eb91ccd42168765f4d82ca6c838b193              632 main/binary-armhf/Packages.gz
+-----BEGIN PGP SIGNATURE-----
+
+iQGzBAEBCAAdFiEEVDqYx8MXlrD1EybVn6TNMfpnafsFAms4HUEACgkQn6TNMfpn
+afvVqQv9E/jeH+gtNbyXu2sM3b7+JdDUeRRiwLNI0TruLBcaVAKUD35z6mxzOo0q
+rdOoeLXoKt64aehduKkbnKALH8L8WwZgcHyVZ2aEJrwZ4QR8W2h72eAcs4ld/DdM
+8ybBySALJagr4EE7vHb4gVDbF6lT6XgwPjVBCSmV77e84fk3RtF4uKzdKvUYHDyC
+0J8vSSFpktaEsiTxYkeLzJPyq9fgCr4n50oP70YzHK1cMpnOSiTd8DnfurXWV71f
+LJdeUcv2T0Zrog/cqz+5DSGyuGNNfP82QiWh/rLOFzkOkhrJC0c1nggFCmTRg42c
+VTLoEg/DoJTfv/yzv1eWKf+f3fZHnAMMgP5X6/95bCIRcnp4E1zD3jVGjywmFBv+
+z4T/rE9D6KhT19ck2cEWR1YOMrqFyB8lj7Sh58+CN0VEKxUhz+/ynUgAP18AauG7
+d7appnNK3dhWnE3uuYPBza0QuWkuBr75pSmwzHweCbIkO+UjiDqEcGUacE2eYIoS
+KST/pzfC
+=HXKO
+-----END PGP SIGNATURE-----
